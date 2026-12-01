@@ -260,12 +260,23 @@ export default function NewBoardForm() {
     setActiveTab("results");
   }
 
-  const runButton = (
+  const renderRunButton = (placement: "header" | "panel") => (
     <button
       type="submit"
       form={formId}
       disabled={pending || isTaskRunning || isCancelling || !configText}
-      className={styles.runButton}
+      className={`${styles.primaryAction} ${placement === "header" ? styles.headerRunButton : styles.panelRunButton}`}
+      style={
+        placement === "header"
+          ? {
+              width: 156,
+              minWidth: 156,
+              maxWidth: 156,
+              height: 42,
+              flex: "0 0 156px",
+            }
+          : undefined
+      }
     >
       {pending ? "Starting…" : compact ? "Run again" : "Run analysis"}
       <span aria-hidden="true">{compact ? "↻" : "▶"}</span>
@@ -284,14 +295,36 @@ export default function NewBoardForm() {
               ? values.name?.trim() || "Untitled analysis"
               : "Analysis setup"}
           </h1>
-          <p>
-            {compact
-              ? calculationSummary(values)
-              : "Configure the hand, restrictions and calculation, then run your analysis."}
-          </p>
+          <div className={styles.headerDetails}>
+            <p>
+              {compact
+                ? calculationSummary(values)
+                : "Configure the hand, restrictions and calculation, then run your analysis."}
+            </p>
+          </div>
         </div>
-        <div className={styles.fileActions}>
-          {runButton}
+        <div
+          className={styles.headerActions}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gap: 7,
+            maxWidth: "100%",
+          }}
+        >
+          {state?.taskId && isTaskRunning && (
+            <button
+              type="button"
+              className={styles.cancelTask}
+              onClick={handleCancelTask}
+              disabled={isCancelling}
+            >
+              {isCancelling ? "Cancelling…" : "Cancel task"}
+            </button>
+          )}
+          {renderRunButton("header")}
           <input
             ref={fileInputRef}
             type="file"
@@ -326,15 +359,6 @@ export default function NewBoardForm() {
           >
             Clear
           </button>
-          {state?.taskId && isTaskRunning && (
-            <button
-              type="button"
-              onClick={handleCancelTask}
-              disabled={isCancelling}
-            >
-              {isCancelling ? "Cancelling…" : "Cancel task"}
-            </button>
-          )}
         </div>
       </header>
       {fileMessage && (
@@ -474,12 +498,61 @@ export default function NewBoardForm() {
             </div>
           </div>
           <div className={styles.sections}>
-            <HandPicker
-              key={handRevision}
-              compact={compact}
-              defaultHandText={values.hand}
-              onHandChange={(hand) => handleValueChange("hand", hand)}
-            />
+            <section
+              className={styles.configuration}
+              aria-label="Analysis configuration"
+            >
+              <header className={styles.configurationHeading}>
+                <h2>Analysis configuration</h2>
+              </header>
+              <HandPicker
+                key={handRevision}
+                compact={compact}
+                defaultHandText={values.hand}
+                onHandChange={(hand) => handleValueChange("hand", hand)}
+              />
+              <EditorSection
+                title="Calculation"
+                compact={compact}
+                collapsible
+                initiallyCollapsed
+                hideLabel="Hide calculation"
+                editLabel="Edit calculation"
+                className="calculation-section"
+                summary={(open) => (
+                  <button
+                    type="button"
+                    onClick={open}
+                    className="calculation-summary"
+                    aria-label="Edit calculation settings"
+                  >
+                    <strong>
+                      <SuitText>
+                        {calculationSummary(values).split(" · ")[0]}
+                      </SuitText>
+                    </strong>
+                    <span>
+                      {calculationSummary(values)
+                        .split(" · ")
+                        .slice(1)
+                        .join(" · ")}
+                      <small>
+                        {(values.taskType ?? "ONE_SIDED_BIDDING_LEVEL") ===
+                        "SEEK_OPENING_LEAD"
+                          ? "Seek opening lead"
+                          : "One-sided bidding level"}
+                      </small>
+                    </span>
+                  </button>
+                )}
+              >
+                <CalculationEditor
+                  values={values}
+                  onValueChange={handleValueChange}
+                  errors={state?.errors}
+                />
+              </EditorSection>
+            </section>
             <RestrictionsPanel
               compact={compact}
               values={values}
@@ -488,50 +561,12 @@ export default function NewBoardForm() {
               onSwap={swapOpponentRestrictions}
               errors={state?.errors?.general}
             />
-            <EditorSection
-              title="Calculation"
-              compact={compact}
-              editLabel="Edit calculation"
-              className="calculation-section"
-              summary={(open) => (
-                <button
-                  type="button"
-                  onClick={open}
-                  className="calculation-summary"
-                  aria-label="Edit calculation settings"
-                >
-                  <strong>
-                    <SuitText>
-                      {calculationSummary(values).split(" · ")[0]}
-                    </SuitText>
-                  </strong>
-                  <span>
-                    {calculationSummary(values)
-                      .split(" · ")
-                      .slice(1)
-                      .join(" · ")}
-                    <small>
-                      {(values.taskType ?? "ONE_SIDED_BIDDING_LEVEL") ===
-                      "SEEK_OPENING_LEAD"
-                        ? "Seek opening lead"
-                        : "One-sided bidding level"}
-                    </small>
-                  </span>
-                </button>
-              )}
-            >
-              <CalculationEditor
-                values={values}
-                onValueChange={handleValueChange}
-                errors={state?.errors}
-              />
-            </EditorSection>
           </div>
           <div className={styles.runBar}>
             {compact && stale && (
               <p className={styles.modified}>Settings modified</p>
             )}
-            {runButton}
+            {renderRunButton("panel")}
             {!compact && (
               <p className={styles.runHint}>
                 Select 13 cards and give your analysis a name to get started.

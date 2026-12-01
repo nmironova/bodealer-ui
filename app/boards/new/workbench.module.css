@@ -4,10 +4,20 @@
 }
 .toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
   margin: 0 0 20px;
+}
+.toolbar > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.headerDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 .toolbar h1 {
   margin: 0;
@@ -23,13 +33,15 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.fileActions {
+.headerActions {
   display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  margin-left: auto;
   gap: 7px;
 }
-.fileActions button,
+.headerActions button,
+.cancelTask,
 .workspace :global(.edit-action) {
   display: inline-flex;
   align-items: center;
@@ -43,9 +55,11 @@
   color: var(--text, #253653);
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
-.fileActions button:hover,
+.headerActions button:hover:enabled,
+.cancelTask:hover:enabled,
 .workspace :global(.edit-action):hover {
   border-color: var(--border, #a8bfe2);
   background: var(--accent-bg, #f4f8ff);
@@ -67,6 +81,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .workbench .layout {
+  align-items: stretch;
   grid-template-columns: minmax(350px, 35fr) minmax(0, 65fr);
 }
 .setup {
@@ -112,18 +127,6 @@
   grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr);
   gap: 16px;
   align-items: stretch;
-}
-.sections > :global(.hand-section) {
-  grid-column: 1;
-  grid-row: 1;
-}
-.sections > :global(.restrictions-section) {
-  grid-column: 2;
-  grid-row: 1 / 3;
-}
-.sections > :global(.calculation-section) {
-  grid-column: 1;
-  grid-row: 2;
 }
 .workspace :global(.work-section) {
   min-width: 0;
@@ -471,8 +474,8 @@
 .runBar {
   margin-top: 18px;
 }
-.fileActions .runButton,
-.runButton,
+.headerActions .primaryAction,
+.primaryAction,
 .mobileEdit {
   display: flex;
   align-items: center;
@@ -489,8 +492,8 @@
   font-weight: 600;
   cursor: pointer;
 }
-.fileActions .runButton:hover:enabled,
-.runButton:hover:enabled,
+.headerActions .primaryAction:hover:enabled,
+.primaryAction:hover:enabled,
 .mobileEdit:hover {
   background: #0856d9;
 }
@@ -512,6 +515,8 @@
   display: none;
 }
 .workbench .setup {
+  display: flex;
+  flex-direction: column;
   padding: 16px;
   border: 1px solid var(--border, #dce4ef);
   border-radius: 12px;
@@ -547,8 +552,23 @@
   padding: 4px 9px;
   font-size: 11px;
 }
-.workbench .runButton {
+.headerActions .headerRunButton {
+  flex: 0 0 156px;
+  width: 156px;
+}
+.workbench .runBar {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.workbench .runBar .panelRunButton {
   width: 100%;
+}
+.workbench .results {
+  display: flex;
+  flex-direction: column;
+}
+.workbench .results > :global(.results-panel) {
+  flex: 1;
 }
 .modified {
   margin: 0 0 9px;
@@ -638,9 +658,6 @@
   display: none;
 }
 @media (max-width: 1280px) {
-  .initial :global(.hand-layout) {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .initial :global(.hand-summary) {
     max-width: 330px;
   }
@@ -661,9 +678,6 @@
   .sections > :global(.restrictions-section) {
     order: 1;
   }
-  .initial :global(.hand-layout) {
-    grid-template-columns: 160px minmax(0, 1fr);
-  }
   .workbench .layout {
     grid-template-columns: minmax(320px, 40fr) minmax(0, 60fr);
   }
@@ -682,9 +696,6 @@
     font-size: 12px;
   }
   .metadata {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .initial :global(.hand-layout) {
     grid-template-columns: minmax(0, 1fr);
   }
   .initial :global(.hand-summary) {
@@ -766,7 +777,7 @@
   .initial .runBar {
     display: block;
   }
-  .runButton {
+  .runBar .panelRunButton {
     width: 100%;
     min-height: 44px;
   }
@@ -851,30 +862,239 @@
   }
 }
 
-.workspace :global(.hand-section[data-collapsed="true"] .hand-layout) {
-  grid-template-columns: minmax(0, 1fr);
+/* One surface for hand and calculation; restrictions retain their own panel. */
+.setup {
+  container: analysis-setup / inline-size;
 }
-
-.workspace :global(.hand-section[data-collapsed="true"]) {
+.configuration {
   align-self: start;
-  padding-block: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 16px 24px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border, #dce4ef);
+  border-radius: 11px;
+  background: var(--surface, #fff);
 }
-.workspace :global(.hand-section[data-collapsed="true"] .section-heading) {
+.configurationHeading {
+  grid-column: 1 / -1;
+}
+.configurationHeading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.workspace .configuration > :global(.work-section) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  align-self: start;
+}
+.configuration :global(.section-heading) {
+  flex-wrap: wrap;
   margin-bottom: 10px;
 }
-.workspace :global(.hand-section[data-collapsed="true"] .hand-summary) {
-  padding: 4px 10px;
+.configuration :global(.section-heading h2) {
+  font-size: 14px;
 }
-.workspace :global(.hand-section[data-collapsed="true"] .suit-summary-row) {
-  padding-block: 2px;
-  font-size: 15px;
+.configuration :global(.section-heading-actions) {
+  flex-wrap: wrap;
+}
+.configuration :global(.hand-section[data-collapsed="true"] .hand-layout) {
+  display: block;
+}
+.configuration :global(.hand-section[data-collapsed="true"] .hand-summary) {
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.configuration :global(.hand-section[data-collapsed="true"] .suit-summary-row) {
+  padding: 2px 0;
+  border: 0;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 16px;
   line-height: 1.4;
 }
-.workspace :global(.hand-section[data-collapsed="true"] .suit-symbol) {
-  font-size: 18px;
+.configuration :global(.hand-section[data-collapsed="true"] .suit-symbol) {
+  font-size: 19px;
 }
-@media (min-width: 1051px) {
-  .initial .sections:has(> :global(.hand-section[data-collapsed="true"])) {
-    grid-template-rows: min-content auto;
+.configuration :global(.calculation-summary) {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+}
+.configuration :global(.calculation-summary strong) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 30px;
+}
+.configuration :global(.calculation-summary > span) {
+  font-size: 13px;
+}
+@container analysis-setup (min-width: 460px) {
+  .configuration {
+    grid-template-columns: fit-content(240px) minmax(0, 1fr);
+  }
+}
+.initial .configuration:has(> :global(.work-section[data-collapsed="false"])) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 760px) {
+  .configuration {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+}
+
+/* Expanded setup and the results workbench use independent section surfaces.
+   Only the initial, fully collapsed summaries share one compact surface. */
+.initial .configuration:has(> :global(.work-section[data-collapsed="false"])),
+.workbench .configuration {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.initial
+  .configuration:has(> :global(.work-section[data-collapsed="false"]))
+  > .configurationHeading,
+.workbench .configurationHeading {
+  display: none;
+}
+.initial
+  .configuration:has(> :global(.work-section[data-collapsed="false"]))
+  > :global(.work-section),
+.workbench .configuration > :global(.work-section) {
+  padding: 16px;
+  border: 1px solid var(--border, #dce4ef);
+  border-radius: 11px;
+  background: var(--surface, #fff);
+}
+.initial
+  .configuration
+  :global(.hand-section[data-collapsed="false"] .hand-summary) {
+  max-width: 330px;
+}
+.workbench .configuration {
+  align-self: stretch;
+  gap: 12px;
+}
+.workbench .configuration :global(.calculation-summary) {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .initial
+    .configuration:has(> :global(.work-section[data-collapsed="false"]))
+    > :global(.work-section),
+  .workbench .configuration > :global(.work-section) {
+    padding: 14px;
+  }
+}
+
+/* Match main's card-entry layout without affecting closed/workbench views. */
+.initial :global(.hand-section[data-collapsed="false"] .hand-editor-content) {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.initial
+  :global(
+    .hand-section[data-collapsed="false"] .hand-editor-content > .hand-summary
+  ) {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+}
+.initial
+  :global(
+    .hand-section[data-collapsed="false"] .hand-editor-content > .editor-inline
+  ) {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .initial :global(.hand-section[data-collapsed="false"] .hand-editor-content) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .initial
+    :global(
+      .hand-section[data-collapsed="false"]
+        .hand-editor-content
+        > .editor-inline
+    ) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .headerActions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* Keep toolbar sizing independent of broad workbench button rules, including
+   older development stylesheets retained during hot updates. */
+.workspace .toolbar .headerActions {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  width: max-content;
+}
+.workspace .toolbar .headerActions > button {
+  height: 42px;
+}
+.workspace .toolbar .headerActions > .headerRunButton {
+  flex: 0 0 156px;
+  width: 156px;
+  min-width: 156px;
+  max-width: 156px;
+  height: 42px;
+  min-height: 42px;
+  padding-block: 9px;
+}
+.workspace.workbench .layout {
+  align-items: stretch;
+}
+.workspace.workbench .setup,
+.workspace.workbench .results {
+  align-self: stretch;
+}
+.workspace.workbench .results > :global(.results-panel) {
+  align-self: stretch;
+  flex: 1;
+}
+.workspace.workbench .setup > .runBar {
+  margin-top: auto;
+}
+@media (max-width: 900px) {
+  .workspace .toolbar .headerActions {
+    width: 100%;
+    flex-wrap: wrap;
   }
 }
