@@ -1,6 +1,6 @@
 # Bodealer UI project context
 
-Last reviewed: 2026-11-26. This document records verified implementation details and decisions from the project conversation. Check the source when behavior changes.
+Last reviewed: 2026-12-01. This document records verified implementation details and decisions from the project conversation. Check the source when behavior changes.
 
 ## Purpose and design decisions
 
@@ -118,6 +118,8 @@ Server configuration now requires `BETA_PASSWORD`, `SESSION_SECRET`, `BODEALER_A
 Supported statuses are running, completed, failed, and cancelled. The normalizer accepts the `result` alias for `resultText`, preserves available `logTail`, and maps `canceled` to `cancelled`. It also handles a known upstream detached-process error (`Cannot read properties of null (reading 'on')`) by continuing to poll, or treating an available result as completed. Preserve that compatibility behavior unless the upstream issue is verified resolved.
 
 ## Setup behavior and compatibility
+
+The expanded Calculation card keeps Task type, Contract, Declarer, Boards, and Postmortem in their original order and label columns. Contract uses two named button groups: Level 1–7 and Strain in bidding order ♣ ♦ ♥ ♠ NT. Both selected buttons use blue fills with `aria-pressed`; selection has no permanent focus ring. Red suits retain theme-aware red unselected and a contrasting pale-red glyph on selected blue. `calculation-editor.module.css` owns the compact integrated control. A live combined-contract output derives directly from existing level/strain values, with a right divider on desktop and a short preview row below on mobile. Handlers, hidden input names, DTO/scorer mapping, and all other controls are unchanged. Browser regressions exercise 4♠, 7♥, 3NT, independent changes, keyboard activation/focus, Save/Load, and matching live upload text. Screenshots are captured under `artifacts/calculation/` for both themes and widths.
 
 Required-name and incomplete-hand messages are deferred until the user leaves the corresponding field/hand section. A fresh or cleared setup shows guidance and disabled Run buttons without an error banner. Explicitly loaded files validate immediately; View config still explains all invalid settings on request.
 

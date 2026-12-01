@@ -1,6 +1,7 @@
 "use client";
 
 import { FieldError } from "../../ui/editor-section";
+import styles from "./calculation-editor.module.css";
 
 const TASK_TYPES = [
   { value: "FIXED_ONE_HAND", label: "Fixed one hand", enabled: false },
@@ -25,7 +26,7 @@ const TASK_TYPES = [
 ] as const;
 
 const CONTRACT_LEVELS = ["1", "2", "3", "4", "5", "6", "7"] as const;
-const CONTRACT_STRAINS = ["S", "H", "D", "C", "NT"] as const;
+const CONTRACT_STRAINS = ["C", "D", "H", "S", "NT"] as const;
 const POSTMORTEM_MODES = ["AUTO", "SUIT"] as const;
 
 const STRAIN_LABELS: Record<(typeof CONTRACT_STRAINS)[number], string> = {
@@ -93,60 +94,73 @@ export default function CalculationEditor({
           </select>
         </div>
 
-        <div>
+        <div className={styles.contractField}>
           <span className="block text-sm font-medium text-gray-900">
             Contract
           </span>
           <input type="hidden" name="contractLevel" value={contractLevel} />
           <input type="hidden" name="contractStrain" value={contractStrain} />
 
-          <div className="contract-options mt-2">
-            <div className="grid grid-cols-7 gap-1">
-              {CONTRACT_LEVELS.map((level) => {
-                const active = contractLevel === level;
-
-                return (
-                  <button
-                    key={level}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleValueChange("contractLevel", level)}
-                    className={[
-                      "h-9 rounded-md border text-sm font-semibold transition",
-                      active
-                        ? "border-blue-600 bg-blue-600 text-white shadow-sm"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-                    ].join(" ")}
-                  >
-                    {level}
-                  </button>
-                );
-              })}
+          <div className={styles.contractSelector}>
+            <div className={styles.choices}>
+              <div role="group" aria-label="Level">
+                <span className={styles.rowLabel}>Level</span>
+                <div className={styles.levels}>
+                  {CONTRACT_LEVELS.map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      aria-pressed={contractLevel === level}
+                      onClick={() => handleValueChange("contractLevel", level)}
+                      className={styles.option}
+                    >
+                      {level}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div role="group" aria-label="Strain">
+                <span className={styles.rowLabel}>Strain</span>
+                <div className={styles.strains}>
+                  {CONTRACT_STRAINS.map((strain) => (
+                    <button
+                      key={strain}
+                      type="button"
+                      aria-pressed={contractStrain === strain}
+                      onClick={() =>
+                        handleValueChange("contractStrain", strain)
+                      }
+                      className={styles.option}
+                    >
+                      <span
+                        className={`${strain === "NT" ? "" : styles.strainGlyph} ${strain === "H" || strain === "D" ? styles.redSuit : ""}`}
+                      >
+                        {STRAIN_LABELS[strain]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-
-            <div className="contract-strains grid grid-cols-5 gap-1">
-              {CONTRACT_STRAINS.map((strain) => {
-                const active = contractStrain === strain;
-
-                return (
-                  <button
-                    key={strain}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleValueChange("contractStrain", strain)}
-                    className={[
-                      "h-10 rounded-md border bg-white text-sm font-semibold transition",
-                      active
-                        ? "border-blue-600 ring-2 ring-blue-100"
-                        : "border-gray-200 hover:border-gray-300",
-                      STRAIN_COLORS[strain],
-                    ].join(" ")}
-                  >
-                    {STRAIN_LABELS[strain]}
-                  </button>
-                );
-              })}
-            </div>
+            <output
+              className={styles.preview}
+              aria-label="Selected contract"
+              aria-live="polite"
+            >
+              <span className={styles.rowLabel}>Selected contract</span>
+              <strong>
+                {contractLevel}
+                <span
+                  className={
+                    STRAIN_COLORS[contractStrain as keyof typeof STRAIN_COLORS]
+                  }
+                >
+                  {STRAIN_LABELS[
+                    contractStrain as keyof typeof STRAIN_LABELS
+                  ] ?? contractStrain}
+                </span>
+              </strong>
+            </output>
           </div>
         </div>
       </div>

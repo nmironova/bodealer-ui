@@ -1,0 +1,122 @@
+.contractField > span {
+  align-self: start;
+  padding-top: 8px;
+}
+.contractSelector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border, #d7dfeb);
+  border-radius: 8px;
+  background: var(--surface-muted, #f7f9fc);
+}
+.choices {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.rowLabel {
+  display: block;
+  color: var(--muted, #52627d);
+  font-size: 11px;
+  line-height: 14px;
+}
+.choices .rowLabel {
+  margin-bottom: 4px;
+}
+.levels,
+.strains {
+  display: grid;
+  gap: 4px;
+}
+.levels {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.strains {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 2px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 6px;
+  background: var(--surface, #fff);
+  color: var(--text, #263653);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+.option:hover {
+  background: var(--accent-bg, #eff5ff);
+  border-color: #6e9be1;
+}
+.option[aria-pressed="true"] {
+  background: #0b63f6;
+  border-color: #0b63f6;
+  color: #fff;
+}
+.option[aria-pressed="true"]:hover {
+  background: #0856d9;
+  border-color: #0856d9;
+}
+.option:focus-visible {
+  outline: 3px solid var(--focus, #2876ed);
+  outline-offset: 3px;
+}
+.strainGlyph {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-variant-emoji: text;
+}
+.redSuit {
+  color: var(--suit-red, #dc2626);
+}
+.option[aria-pressed="true"] .redSuit {
+  color: #ffe0e3;
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 100px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border, #d7dfeb);
+  color: var(--text, #142039);
+}
+.preview strong {
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .contractSelector {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px;
+    gap: 8px;
+  }
+  .option {
+    min-height: 44px;
+  }
+  .preview {
+    flex-direction: row;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 8px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border, #d7dfeb);
+  }
+  .preview strong {
+    font-size: 28px;
+  }
+}

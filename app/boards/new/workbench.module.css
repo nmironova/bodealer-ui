@@ -434,16 +434,6 @@
   padding-block: 4px;
   font-size: 12px;
 }
-.workspace :global(.contract-options) {
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 8px;
-  margin: 0;
-}
-.workspace :global(.contract-options button) {
-  height: 31px;
-  font-size: 12px;
-}
 .workspace :global(.calculation-summary) {
   display: flex;
   align-items: center;
@@ -728,11 +718,6 @@
   .workspace :global(.restriction-toolbar) {
     align-items: flex-start;
   }
-  .workspace :global(.contract-options) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  .workspace :global(.contract-options button),
   .workspace :global(.calculation-fields select),
   .workspace :global(.calculation-fields input[type="number"]) {
     height: 38px;
