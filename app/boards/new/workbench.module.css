@@ -4,10 +4,20 @@
 }
 .toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
   margin: 0 0 20px;
+}
+.toolbar > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.headerDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 .toolbar h1 {
   margin: 0;
@@ -23,13 +33,15 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.fileActions {
+.headerActions {
   display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  margin-left: auto;
   gap: 7px;
 }
-.fileActions button,
+.headerActions button,
+.cancelTask,
 .workspace :global(.edit-action) {
   display: inline-flex;
   align-items: center;
@@ -43,9 +55,11 @@
   color: var(--text, #253653);
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
-.fileActions button:hover,
+.headerActions button:hover:enabled,
+.cancelTask:hover:enabled,
 .workspace :global(.edit-action):hover {
   border-color: var(--border, #a8bfe2);
   background: var(--accent-bg, #f4f8ff);
@@ -67,6 +81,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .workbench .layout {
+  align-items: stretch;
   grid-template-columns: minmax(350px, 35fr) minmax(0, 65fr);
 }
 .setup {
@@ -459,8 +474,8 @@
 .runBar {
   margin-top: 18px;
 }
-.fileActions .runButton,
-.runButton,
+.headerActions .primaryAction,
+.primaryAction,
 .mobileEdit {
   display: flex;
   align-items: center;
@@ -477,8 +492,8 @@
   font-weight: 600;
   cursor: pointer;
 }
-.fileActions .runButton:hover:enabled,
-.runButton:hover:enabled,
+.headerActions .primaryAction:hover:enabled,
+.primaryAction:hover:enabled,
 .mobileEdit:hover {
   background: #0856d9;
 }
@@ -500,6 +515,8 @@
   display: none;
 }
 .workbench .setup {
+  display: flex;
+  flex-direction: column;
   padding: 16px;
   border: 1px solid var(--border, #dce4ef);
   border-radius: 12px;
@@ -535,8 +552,23 @@
   padding: 4px 9px;
   font-size: 11px;
 }
-.workbench .runButton {
+.headerActions .headerRunButton {
+  flex: 0 0 156px;
+  width: 156px;
+}
+.workbench .runBar {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.workbench .runBar .panelRunButton {
   width: 100%;
+}
+.workbench .results {
+  display: flex;
+  flex-direction: column;
+}
+.workbench .results > :global(.results-panel) {
+  flex: 1;
 }
 .modified {
   margin: 0 0 9px;
@@ -745,7 +777,7 @@
   .initial .runBar {
     display: block;
   }
-  .runButton {
+  .runBar .panelRunButton {
     width: 100%;
     min-height: 44px;
   }
@@ -1010,5 +1042,59 @@
     ) {
     grid-column: 1;
     grid-row: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .headerActions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* Keep toolbar sizing independent of broad workbench button rules, including
+   older development stylesheets retained during hot updates. */
+.workspace .toolbar .headerActions {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  width: max-content;
+}
+.workspace .toolbar .headerActions > button {
+  height: 42px;
+}
+.workspace .toolbar .headerActions > .headerRunButton {
+  flex: 0 0 156px;
+  width: 156px;
+  min-width: 156px;
+  max-width: 156px;
+  height: 42px;
+  min-height: 42px;
+  padding-block: 9px;
+}
+.workspace.workbench .layout {
+  align-items: stretch;
+}
+.workspace.workbench .setup,
+.workspace.workbench .results {
+  align-self: stretch;
+}
+.workspace.workbench .results > :global(.results-panel) {
+  align-self: stretch;
+  flex: 1;
+}
+.workspace.workbench .setup > .runBar {
+  margin-top: auto;
+}
+@media (max-width: 900px) {
+  .workspace .toolbar .headerActions {
+    width: 100%;
+    flex-wrap: wrap;
   }
 }

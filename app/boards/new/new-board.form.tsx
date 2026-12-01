@@ -260,12 +260,23 @@ export default function NewBoardForm() {
     setActiveTab("results");
   }
 
-  const runButton = (
+  const renderRunButton = (placement: "header" | "panel") => (
     <button
       type="submit"
       form={formId}
       disabled={pending || isTaskRunning || isCancelling || !configText}
-      className={styles.runButton}
+      className={`${styles.primaryAction} ${placement === "header" ? styles.headerRunButton : styles.panelRunButton}`}
+      style={
+        placement === "header"
+          ? {
+              width: 156,
+              minWidth: 156,
+              maxWidth: 156,
+              height: 42,
+              flex: "0 0 156px",
+            }
+          : undefined
+      }
     >
       {pending ? "Starting…" : compact ? "Run again" : "Run analysis"}
       <span aria-hidden="true">{compact ? "↻" : "▶"}</span>
@@ -284,14 +295,36 @@ export default function NewBoardForm() {
               ? values.name?.trim() || "Untitled analysis"
               : "Analysis setup"}
           </h1>
-          <p>
-            {compact
-              ? calculationSummary(values)
-              : "Configure the hand, restrictions and calculation, then run your analysis."}
-          </p>
+          <div className={styles.headerDetails}>
+            <p>
+              {compact
+                ? calculationSummary(values)
+                : "Configure the hand, restrictions and calculation, then run your analysis."}
+            </p>
+          </div>
         </div>
-        <div className={styles.fileActions}>
-          {runButton}
+        <div
+          className={styles.headerActions}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gap: 7,
+            maxWidth: "100%",
+          }}
+        >
+          {state?.taskId && isTaskRunning && (
+            <button
+              type="button"
+              className={styles.cancelTask}
+              onClick={handleCancelTask}
+              disabled={isCancelling}
+            >
+              {isCancelling ? "Cancelling…" : "Cancel task"}
+            </button>
+          )}
+          {renderRunButton("header")}
           <input
             ref={fileInputRef}
             type="file"
@@ -326,15 +359,6 @@ export default function NewBoardForm() {
           >
             Clear
           </button>
-          {state?.taskId && isTaskRunning && (
-            <button
-              type="button"
-              onClick={handleCancelTask}
-              disabled={isCancelling}
-            >
-              {isCancelling ? "Cancelling…" : "Cancel task"}
-            </button>
-          )}
         </div>
       </header>
       {fileMessage && (
@@ -542,7 +566,7 @@ export default function NewBoardForm() {
             {compact && stale && (
               <p className={styles.modified}>Settings modified</p>
             )}
-            {runButton}
+            {renderRunButton("panel")}
             {!compact && (
               <p className={styles.runHint}>
                 Select 13 cards and give your analysis a name to get started.
