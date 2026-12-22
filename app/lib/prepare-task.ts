@@ -5,6 +5,8 @@ import {
   formDataToTaskConfigDto,
   isEnabledCalculationType,
   readCalculationType,
+  isComparison,
+  readSecondaryContract,
   readCombinations,
   readContractDeclarer,
   readContractLevel,
@@ -84,6 +86,13 @@ export function prepareTask(formData: FormData) {
     errors.calculation = ["Contract level and strain are required."];
   } else if (!contractDeclarer) {
     errors.calculation = ["Declarer must be We (North) or Partner (South)."];
+  } else if (
+    isComparison(calculationType) &&
+    !readSecondaryContract(formData)
+  ) {
+    errors.calculation = [
+      "Choose a different second contract and a declarer on the correct side.",
+    ];
   }
 
   if (!postmortem) {

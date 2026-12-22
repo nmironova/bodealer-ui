@@ -111,7 +111,15 @@ export type TaskConfigDto = {
   };
   calculation: {
     type: CalculationType;
+    secondaryContract?: {
+      level: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+      strain: Strain;
+      declarer: Seat;
+      doubled: boolean;
+      vulnerable: boolean;
+    };
     targetContract?: {
+      vulnerable?: boolean;
       level: 1 | 2 | 3 | 4 | 5 | 6 | 7;
       strain: Strain;
       declarer?: Seat; // Defaults to the fixed hand's partner for legacy configs.

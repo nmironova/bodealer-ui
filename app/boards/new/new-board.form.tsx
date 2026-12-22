@@ -1,5 +1,6 @@
 "use client";
 
+import { FIXED_SEAT, resolveRelativeSeat } from "../../lib/seats";
 import {
   useActionState,
   useCallback,
@@ -26,7 +27,11 @@ import SuitText from "@/app/ui/suit-text";
 import HandPicker from "@/app/ui/hand-picker";
 import EditorSection, { FieldError } from "../../ui/editor-section";
 import RestrictionsPanel from "./restrictions-panel";
-import CalculationEditor, { calculationSummary } from "./calculation-editor";
+import { isComparison } from "../../lib/bodealer-form";
+import CalculationEditor, {
+  TASK_TYPES,
+  calculationSummary,
+} from "./calculation-editor";
 import ResultsPanel from "./results-panel";
 import styles from "./workbench.module.css";
 
@@ -146,6 +151,39 @@ export default function NewBoardForm() {
 
   function handleValueChange(name: string, value: string) {
     setValues((currentValues) => {
+      if (name === "taskType" && value !== currentValues.taskType) {
+        const next: Record<string, string> = {
+          ...currentValues,
+          taskType: value,
+        };
+        for (const key of [
+          "secondaryLevel",
+          "secondaryStrain",
+          "secondaryDeclarer",
+          "secondaryDoubled",
+          "ourVulnerability",
+          "theirVulnerability",
+        ])
+          delete next[key];
+        if (isComparison(value)) {
+          const defending = value === "COMPETITIVE_GENERIC";
+          const useHearts =
+            currentValues.contractLevel === "3" &&
+            currentValues.contractStrain === "NT";
+          next.secondaryLevel = defending ? "3" : useHearts ? "4" : "3";
+          next.secondaryStrain = defending || useHearts ? "H" : "NT";
+          next.secondaryDeclarer = resolveRelativeSeat(
+            FIXED_SEAT,
+            defending ? "lho" : "partner",
+          );
+          next.ourVulnerability = "V";
+          if (defending) {
+            next.theirVulnerability = "V";
+            next.secondaryDoubled = "no";
+          }
+        }
+        return next;
+      }
       return { ...currentValues, [name]: value };
     });
   }
@@ -224,7 +262,9 @@ export default function NewBoardForm() {
 
   const compact = hasSubmitted || Boolean(lastRun);
   const stale = Boolean(
-    lastRun && lastRun.configuration !== configurationSnapshot(values),
+    lastRun &&
+    Object.keys(values).length > 0 &&
+    lastRun.configuration !== configurationSnapshot(values),
   );
   const errors = [
     ...Object.entries(prepared.errors).flatMap(([field, messages]) =>
@@ -537,10 +577,13 @@ export default function NewBoardForm() {
                         .slice(1)
                         .join(" · ")}
                       <small>
-                        {(values.taskType ?? "ONE_SIDED_BIDDING_LEVEL") ===
-                        "SEEK_OPENING_LEAD"
-                          ? "Seek opening lead"
-                          : "One-sided bidding level"}
+                        {
+                          TASK_TYPES.find(
+                            (t) =>
+                              t.value ===
+                              (values.taskType ?? CONFIG_DEFAULTS.taskType),
+                          )?.label
+                        }
                       </small>
                     </span>
                   </button>

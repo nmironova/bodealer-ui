@@ -1,3 +1,4 @@
+import { FIXED_SEAT } from "./seats";
 import {
   CalculationType,
   type AdvancedCombinationFilter,
@@ -16,6 +17,8 @@ import {
 export const ENABLED_CALCULATION_TYPES = new Set<CalculationType>([
   CalculationType.ONE_SIDED_BIDDING_LEVEL,
   CalculationType.SEEK_OPENING_LEAD,
+  CalculationType.ONE_SIDED_DENOMINATION,
+  CalculationType.COMPETITIVE_GENERIC,
 ]);
 
 export function toInt(value: FormDataEntryValue | null): number | null {
@@ -44,8 +47,9 @@ export function isEnabledCalculationType(
 
 export function readContractLevel(
   formData: FormData,
+  field = "contractLevel",
 ): NonNullable<TaskConfigDto["calculation"]["targetContract"]>["level"] | null {
-  const level = toInt(formData.get("contractLevel"));
+  const level = toInt(formData.get(field));
 
   if (
     level === 1 ||
@@ -62,8 +66,11 @@ export function readContractLevel(
   return null;
 }
 
-export function readContractStrain(formData: FormData): Strain | null {
-  const raw = String(formData.get("contractStrain") ?? "");
+export function readContractStrain(
+  formData: FormData,
+  field = "contractStrain",
+): Strain | null {
+  const raw = String(formData.get(field) ?? "");
 
   if (
     raw === "S" ||
@@ -76,6 +83,54 @@ export function readContractStrain(formData: FormData): Strain | null {
   }
 
   return null;
+}
+
+export function isComparison(type: string | null | undefined) {
+  return (
+    type === CalculationType.ONE_SIDED_DENOMINATION ||
+    type === CalculationType.COMPETITIVE_GENERIC
+  );
+}
+
+export function readSecondaryContract(data: FormData) {
+  const type = readCalculationType(data);
+  if (!isComparison(type)) return;
+  const defending = type === CalculationType.COMPETITIVE_GENERIC;
+  const declarer = data.get("secondaryDeclarer");
+  if (
+    declarer !== "N" &&
+    declarer !== "S" &&
+    declarer !== "E" &&
+    declarer !== "W"
+  )
+    return;
+  if (defending !== (declarer === "E" || declarer === "W")) return;
+  const level = readContractLevel(data, "secondaryLevel");
+  const strain = readContractStrain(data, "secondaryStrain");
+  if (!level || String(level) !== data.get("secondaryLevel") || !strain) return;
+  const ours = data.get("ourVulnerability") ?? "V";
+  const theirs = data.get("theirVulnerability") ?? "V";
+  const doubling = data.get("secondaryDoubled") ?? "no";
+  if (
+    (ours !== "V" && ours !== "N") ||
+    (theirs !== "V" && theirs !== "N") ||
+    (doubling !== "no" && doubling !== "yes")
+  )
+    return;
+  if (
+    !defending &&
+    level === readContractLevel(data) &&
+    strain === readContractStrain(data) &&
+    declarer === readContractDeclarer(data)
+  )
+    return;
+  return {
+    level,
+    strain,
+    declarer: declarer as "N" | "S" | "E" | "W",
+    doubled: defending && doubling === "yes",
+    vulnerable: (defending ? theirs : ours) === "V",
+  };
 }
 
 export function readPostmortemMode(formData: FormData): PostmortemMode | null {
@@ -441,7 +496,7 @@ export function formDataToTaskConfigDto(
       description: description || undefined,
     },
     deal: {
-      fixedSeat: "N",
+      fixedSeat: FIXED_SEAT,
       fixedHand,
       restrictions: buildRestrictions(formData),
       combinations: combinations.length > 0 ? combinations : undefined,
@@ -452,7 +507,10 @@ export function formDataToTaskConfigDto(
     },
     calculation: {
       type,
+      secondaryContract: readSecondaryContract(formData),
       targetContract: {
+        vulnerable:
+          !isComparison(type) || formData.get("ourVulnerability") !== "N",
         level,
         strain,
         declarer,

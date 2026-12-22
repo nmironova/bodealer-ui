@@ -170,6 +170,10 @@ test("workbench editing preserves output, closed-drawer values save, and rerun u
   expect(uploads[1].body).toContain("SOUTH: PointsRange, 15, 17");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(console).toHaveText(original!);
+  const modified = page.getByText("Settings modified", { exact: true });
+  await expect(modified).toHaveCount(0);
+  await page.getByLabel("Name", { exact: true }).fill("Next board");
+  await expect(modified.first()).toBeVisible();
   await page
     .locator('input[type="file"]')
     .setInputFiles((await downloaded.path())!);

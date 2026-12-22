@@ -10,32 +10,7 @@ import type {
   TaskConfigDto,
 } from "./dto/task-config";
 
-const RELATIVE_TO_ABSOLUTE: Record<
-  "partner" | "lho" | "rho",
-  Record<Seat, Seat>
-> = {
-  partner: { N: "S", S: "N", E: "W", W: "E" },
-  lho: { N: "E", E: "S", S: "W", W: "N" },
-  rho: { N: "W", W: "S", S: "E", E: "N" },
-};
-
-const FILTER_SEAT_NAMES: Record<Seat, "NORTH" | "EAST" | "SOUTH" | "WEST"> = {
-  N: "NORTH",
-  E: "EAST",
-  S: "SOUTH",
-  W: "WEST",
-};
-
-function resolveRelativeSeat(
-  baseSeat: Seat,
-  relative: "partner" | "lho" | "rho",
-): Seat {
-  return RELATIVE_TO_ABSOLUTE[relative][baseSeat];
-}
-
-function toFilterSeatName(seat: Seat): string {
-  return FILTER_SEAT_NAMES[seat];
-}
+import { resolveRelativeSeat, toFilterSeatName } from "./seats";
 
 function normalizeSuitText(suitText: string): string {
   if (suitText === "-") return "";
@@ -62,7 +37,7 @@ function buildPrimaryScorer(task: TaskConfigDto): string {
     target.declarer ?? resolveRelativeSeat(task.deal.fixedSeat, "partner");
   const strain = target.strain === "NT" ? "N" : target.strain;
 
-  return `PRIMARY SCORER: V${target.level}${strain} BY ${declarer}`;
+  return `PRIMARY SCORER: ${target.vulnerable === false ? "N" : "V"}${target.level}${strain} BY ${declarer}`;
 }
 
 function toWalrusTaskType(type: CalculationType): string {
@@ -263,13 +238,22 @@ export function buildWalrusConfig(task: TaskConfigDto): string {
   const lines: string[] = [];
 
   lines.push(`TASK NAME:${task.meta.name}`);
-  lines.push(`TASK_TYPE:${toWalrusTaskType(task.calculation.type)}`);
+  const second = task.calculation.secondaryContract;
+  lines.push(
+    `TASK_TYPE:${second ? "FIXED_ONE_HAND" : toWalrusTaskType(task.calculation.type)}`,
+  );
   lines.push("");
 
   pushDescription(lines, task);
 
   lines.push(buildHandLine(task.deal.fixedSeat, task.deal.fixedHand));
   lines.push(buildPrimaryScorer(task));
+  if (second) {
+    const strain = second.strain === "NT" ? "N" : second.strain;
+    lines.push(
+      `SECONDARY SCORER: ${second.vulnerable ? "V" : "N"}${second.level}${strain}${second.doubled ? "X" : ""} BY ${second.declarer}`,
+    );
+  }
   lines.push(`POSTMORTEM: ${task.settings.postmortem}`);
   lines.push("");
   lines.push("FILTERS:");

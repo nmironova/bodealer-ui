@@ -120,3 +120,73 @@
     font-size: 28px;
   }
 }
+
+.contracts,
+.shared {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 284px), 1fr));
+  gap: 12px;
+}
+.panel {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--border, #d7dfeb);
+  border-radius: 10px;
+  background: var(--surface-muted, #f7f9fc);
+}
+.panel .contractSelector {
+  display: contents;
+}
+.panel .preview {
+  order: -1;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+.panel .preview strong {
+  font-size: 30px;
+}
+.panel .choices {
+  gap: 9px;
+}
+.panel .rowLabel,
+.segmentField .rowLabel {
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.panel .option,
+.segments .option {
+  min-height: 38px;
+  font-size: 13px;
+}
+.panel .strainGlyph {
+  font-size: 20px;
+}
+.shared {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  border-top: 1px solid var(--border, #d7dfeb);
+  padding-top: 10px;
+}
+.shared > div {
+  display: grid;
+  gap: 5px;
+}
+.shared > div > div {
+  margin-top: 0;
+}
+.shared input {
+  flex: 1;
+  min-width: 0;
+}
