@@ -169,17 +169,27 @@ test("workbench editing preserves output, closed-drawer values save, and rerun u
   expect(uploads[1].body).toContain("PRIMARY SCORER: V3N BY N");
   expect(uploads[1].body).toContain("SOUTH: PointsRange, 15, 17");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await expect(console).toHaveText(original!);
-  const modified = page.getByText("Settings modified", { exact: true });
-  await expect(modified).toHaveCount(0);
-  await page.getByLabel("Name", { exact: true }).fill("Next board");
-  await expect(modified.first()).toBeVisible();
+  await expect(page.locator("#workspace-results")).toHaveCount(0);
+  await expect(console).toHaveCount(0);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("");
+  const run = page
+    .getByRole("button", { name: "Run analysis", exact: true })
+    .first();
+  await expect(run).toBeDisabled();
   await page
     .locator('input[type="file"]')
     .setInputFiles((await downloaded.path())!);
   await expect(
     page.getByRole("button", { name: "Edit displayed hand" }),
   ).toContainText("A 10 9 5 4 2");
+  await expect(console).toHaveCount(0);
+  await expect(
+    page.getByText("Settings modified", { exact: true }),
+  ).toHaveCount(0);
+  await run.click();
+  await expect(
+    page.getByRole("heading", { name: "Analysis complete", exact: true }),
+  ).toBeVisible({ timeout: 15000 });
   await expect(console).toHaveText(original!);
 });
 
@@ -266,6 +276,11 @@ test("mobile Setup/Results tabs preserve long raw output, Copy/Expand and hand d
   await expect(
     page.getByRole("tab", { name: "Setup", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Results", exact: true }).click();
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Results" })).toHaveCount(0);
+  await expect(console).toHaveCount(0);
+  await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
 });
 
 test("suit points, shape filters and advanced any/exclusion groups survive Save/Load", async ({

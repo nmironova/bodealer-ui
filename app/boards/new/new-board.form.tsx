@@ -55,6 +55,17 @@ function configurationSnapshot(values: Record<string, string>) {
 }
 
 export default function NewBoardForm() {
+  // Reset the server action state too, so its task ID cannot restore cleared results.
+  const [revision, setRevision] = useState(0);
+  return (
+    <AnalysisWorkspace
+      key={revision}
+      onClear={() => setRevision((current) => current + 1)}
+    />
+  );
+}
+
+function AnalysisWorkspace({ onClear }: { onClear: () => void }) {
   const initialState: NewTaskState = { message: null, errors: {}, values: {} };
   const [state, formAction, pending] = useActionState(
     createBodealerTask,
@@ -262,9 +273,7 @@ export default function NewBoardForm() {
 
   const compact = hasSubmitted || Boolean(lastRun);
   const stale = Boolean(
-    lastRun &&
-    Object.keys(values).length > 0 &&
-    lastRun.configuration !== configurationSnapshot(values),
+    lastRun && lastRun.configuration !== configurationSnapshot(values),
   );
   const errors = [
     ...Object.entries(prepared.errors).flatMap(([field, messages]) =>
@@ -386,17 +395,7 @@ export default function NewBoardForm() {
           <button type="button" onClick={saveBoardFile}>
             Save
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setValues({});
-              setTouchedFields({});
-              setHandRevision((revision) => revision + 1);
-              setFileMessage(undefined);
-              setSubmitErrors([]);
-              if (fileInputRef.current) fileInputRef.current.value = "";
-            }}
-          >
+          <button type="button" onClick={onClear}>
             Clear
           </button>
         </div>
@@ -617,26 +616,28 @@ export default function NewBoardForm() {
             )}
           </div>
         </section>
-        <aside
-          id="workspace-results"
-          className={`results-column ${styles.results}`}
-          data-active={activeTab === "results"}
-          aria-label="Analysis results"
-        >
-          <ResultsPanel
-            taskId={lastRun?.taskId}
-            starting={pending}
-            onStatusChange={handleTaskStatusChange}
-            stale={stale}
-          />
-          <button
-            type="button"
-            className={styles.mobileEdit}
-            onClick={() => setActiveTab("setup")}
+        {compact && (
+          <aside
+            id="workspace-results"
+            className={`results-column ${styles.results}`}
+            data-active={activeTab === "results"}
+            aria-label="Analysis results"
           >
-            Edit &amp; run again
-          </button>
-        </aside>
+            <ResultsPanel
+              taskId={lastRun?.taskId}
+              starting={pending}
+              onStatusChange={handleTaskStatusChange}
+              stale={stale}
+            />
+            <button
+              type="button"
+              className={styles.mobileEdit}
+              onClick={() => setActiveTab("setup")}
+            >
+              Edit &amp; run again
+            </button>
+          </aside>
+        )}
       </form>
     </div>
   );
